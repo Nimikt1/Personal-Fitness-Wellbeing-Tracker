@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Fitness & Wellbeing Tracker</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+/* 
+   Simple CSS for Personal Fitness Tracker
+   This is basic styling for a beginner project
+*/
+
+/* Basic body styles */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #f5f5f5;
+}
+
+/* Main page title */
+h1 {
+    text-align: center;
+    color: #333;
+    font-size: 28px;
+    margin-bottom: 30px;
+}
+
+/* Section headings */
+h2 {
+    color: #444;
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+/* Smaller headings for lists */
+h3 {
+    color: #555;
+    font-size: 18px;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+/* Each tracker section */
+.section {
+    background-color: white;
+    border: 1px solid #ddd;
+    padding: 20px;
+    margin-bottom: 25px;
+}
+
+/* Labels for inputs */
+label {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 5px;
+    font-size: 14px;
+    color: #555;
+}
+
+/* Input fields */
+input[type="text"],
+input[type="number"] {
+    width: 100%;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+}
+
+/* Dropdown select */
+select {
+    width: 100%;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+}
+
+/* Buttons */
+button {
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+/* Button hover effect */
+button:hover {
+    background-color: #45a049;
+}
+
+/* Lists for workouts and runs */
+ul {
+    list-style-type: disc;
+    padding-left: 20px;
+    margin: 0;
+}
+
+/* List items */
+li {
+    padding: 5px 0;
+    font-size: 14px;
+    color: #333;
+}
+
+/* Total calories display */
+.total-display {
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+    margin-top: 15px;
+}
+
+/* Mood display */
+.mood-display {
+    font-size: 16px;
+    color: #333;
+    margin-top: 15px;
+}
+    </style>
+</head>
+<body>
+    <!-- Main Page Header -->
+    <h1 data-testid="text-page-title">Personal Fitness & Wellbeing Tracker</h1>
+
+    <!-- Section 1: Gym Workout Tracker -->
+    <div class="section" data-testid="section-workout">
+        <h2>Gym Workout Tracker</h2>
+        
+        <label for="workout-name">Workout Name:</label>
+        <input type="text" id="workout-name" placeholder="e.g. Push-ups" data-testid="input-workout-name">
+        
+        <label for="workout-sets">Number of Sets:</label>
+        <input type="number" id="workout-sets" placeholder="e.g. 3" data-testid="input-workout-sets">
+        
+        <button onclick="addWorkout()" data-testid="button-add-workout">Add Workout</button>
+        
+        <h3>Your Workouts:</h3>
+        <ul id="workout-list" data-testid="list-workouts">
+            <!-- Workouts will appear here -->
+        </ul>
+    </div>
+
+    <!-- Section 2: Calorie Intake Tracker -->
+    <div class="section" data-testid="section-calories">
+        <h2>Calorie Intake Tracker</h2>
+        
+        <label for="food-name">Food Name:</label>
+        <input type="text" id="food-name" placeholder="e.g. Apple" data-testid="input-food-name">
+        
+        <label for="food-calories">Calories:</label>
+        <input type="number" id="food-calories" placeholder="e.g. 95" data-testid="input-food-calories">
+        
+        <button onclick="addCalories()" data-testid="button-add-calories">Add Calories</button>
+        
+        <p class="total-display" id="total-calories-display" data-testid="text-total-calories">Total Calories: 0</p>
+    </div>
+
+    <!-- Section 3: Running Tracker -->
+    <div class="section" data-testid="section-running">
+        <h2>Running Tracker</h2>
+        
+        <label for="run-distance">Distance (km):</label>
+        <input type="number" id="run-distance" placeholder="e.g. 5" step="0.1" data-testid="input-run-distance">
+        
+        <button onclick="addRun()" data-testid="button-add-run">Add Run</button>
+        
+        <h3>Your Runs:</h3>
+        <ul id="run-list" data-testid="list-runs">
+            <!-- Runs will appear here -->
+        </ul>
+    </div>
+
+    <!-- Section 4: Wellbeing Check -->
+    <div class="section" data-testid="section-wellbeing">
+        <h2>Wellbeing Check</h2>
+        
+        <label for="mood-select">How are you feeling?</label>
+        <select id="mood-select" data-testid="select-mood">
+            <option value="Good">Good</option>
+            <option value="Okay">Okay</option>
+            <option value="Bad">Bad</option>
+        </select>
+        
+        <button onclick="saveMood()" data-testid="button-save-mood">Save Mood</button>
+        
+        <p class="mood-display" id="mood-display" data-testid="text-last-mood">Last Saved Mood: Not set yet</p>
+    </div>
+
+    <script>
+/*
+   JavaScript for Personal Fitness & Wellbeing Tracker
+   This file contains simple functions for a beginner project
+   All data is stored in memory (arrays and variables)
+*/
+
+// ============================================
+// DATA STORAGE (in memory only)
+// ============================================
+
+// Array to store workouts
+var workouts = [];
+
+// Array to store food items with calories
+var foods = [];
+
+// Variable to keep track of total calories
+var totalCalories = 0;
+
+// Array to store runs
+var runs = [];
+
+// Variable to store the last saved mood
+var lastMood = "";
+
+
+// ============================================
+// GYM WORKOUT TRACKER FUNCTIONS
+// ============================================
+
+// Function to add a new workout
+function addWorkout() {
+    // Get the input values from the form
+    var workoutName = document.getElementById("workout-name").value;
+    var workoutSets = document.getElementById("workout-sets").value;
+
+    // Check if user entered something
+    if (workoutName === "" || workoutSets === "") {
+        alert("Please enter both workout name and number of sets!");
+        return;
+    }
+
+    // Create a workout object and add to array
+    var workout = {
+        name: workoutName,
+        sets: workoutSets
+    };
+    workouts.push(workout);
+
+    // Clear the input fields
+    document.getElementById("workout-name").value = "";
+    document.getElementById("workout-sets").value = "";
+
+    // Update the display
+    displayWorkouts();
+}
+
+// Function to display all workouts in the list
+function displayWorkouts() {
+    // Get the list element
+    var list = document.getElementById("workout-list");
+
+    // Clear the current list
+    list.innerHTML = "";
+
+    // Loop through all workouts and add them to the list
+    for (var i = 0; i < workouts.length; i++) {
+        // Create a new list item
+        var item = document.createElement("li");
+        item.textContent = workouts[i].name + " - " + workouts[i].sets + " sets";
+        item.setAttribute("data-testid", "item-workout-" + i);
+
+        // Add the item to the list
+        list.appendChild(item);
+    }
+}
+
+
+// ============================================
+// CALORIE INTAKE TRACKER FUNCTIONS
+// ============================================
+
+// Function to add calories from food
+function addCalories() {
+    // Get the input values
+    var foodName = document.getElementById("food-name").value;
+    var foodCalories = document.getElementById("food-calories").value;
+
+    // Check if user entered something
+    if (foodName === "" || foodCalories === "") {
+        alert("Please enter both food name and calories!");
+        return;
+    }
+
+    // Convert calories to a number
+    var caloriesNumber = parseInt(foodCalories);
+
+    // Add to the foods array
+    var food = {
+        name: foodName,
+        calories: caloriesNumber
+    };
+    foods.push(food);
+
+    // Add to total calories
+    totalCalories = totalCalories + caloriesNumber;
+
+    // Clear the input fields
+    document.getElementById("food-name").value = "";
+    document.getElementById("food-calories").value = "";
+
+    // Update the display
+    displayTotalCalories();
+}
+
+// Function to display the total calories
+function displayTotalCalories() {
+    // Get the paragraph element
+    var display = document.getElementById("total-calories-display");
+
+    // Update the text
+    display.textContent = "Total Calories: " + totalCalories;
+}
+
+
+// ============================================
+// RUNNING TRACKER FUNCTIONS
+// ============================================
+
+// Function to add a new run
+function addRun() {
+    // Get the distance input
+    var runDistance = document.getElementById("run-distance").value;
+
+    // Check if user entered something
+    if (runDistance === "") {
+        alert("Please enter a distance!");
+        return;
+    }
+
+    // Add the run to the array
+    runs.push(runDistance);
+
+    // Clear the input field
+    document.getElementById("run-distance").value = "";
+
+    // Update the display
+    displayRuns();
+}
+
+// Function to display all runs in the list
+function displayRuns() {
+    // Get the list element
+    var list = document.getElementById("run-list");
+
+    // Clear the current list
+    list.innerHTML = "";
+
+    // Loop through all runs and add them to the list
+    for (var i = 0; i < runs.length; i++) {
+        // Create a new list item
+        var item = document.createElement("li");
+        item.textContent = runs[i] + " km";
+        item.setAttribute("data-testid", "item-run-" + i);
+
+        // Add the item to the list
+        list.appendChild(item);
+    }
+}
+
+
+// ============================================
+// WELLBEING CHECK FUNCTIONS
+// ============================================
+
+// Function to save the selected mood
+function saveMood() {
+    // Get the selected mood from the dropdown
+    var moodSelect = document.getElementById("mood-select");
+    var selectedMood = moodSelect.value;
+
+    // Save the mood to our variable
+    lastMood = selectedMood;
+
+    // Update the display
+    displayMood();
+}
+
+// Function to display the last saved mood
+function displayMood() {
+    // Get the paragraph element
+    var display = document.getElementById("mood-display");
+
+    // Update the text
+    display.textContent = "Last Saved Mood: " + lastMood;
+}
+
+
+// ============================================
+// END OF FILE
+// ============================================
+    </script>
+</body>
+</html>
